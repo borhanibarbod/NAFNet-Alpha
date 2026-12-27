@@ -4,8 +4,10 @@ import sys
 import tempfile
 
 NAF_DIR = tempfile.mkdtemp(prefix="nafnet-")
-subprocess.run(["git", "clone", "--depth", "1", "--branch", "review/nafnet-reliability",
-                "https://github.com/borhanibarbod/NAFNet-Alpha.git", NAF_DIR], check=True)
+repo = "https://github.com/borhanibarbod/NAFNet-Alpha.git"
+revision = "386f11e2b01ee22b697da4104aff3bb06fe36ef1"
+for command in (["init", "-q"], ["fetch", "--depth=1", repo, revision], ["checkout", "--detach", "FETCH_HEAD"]):
+    subprocess.run(["git", "-C", NAF_DIR, *command], check=True)
 sys.path.insert(0, NAF_DIR)
 from src.weights import download, load_model
 from src.model import run_model, collect_images, resize_for_inference

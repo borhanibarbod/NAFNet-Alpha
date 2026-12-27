@@ -21,3 +21,8 @@ Thumbs.db
 # Local outputs
 outputs/
 *.log
+
+# Local experiments and data
+data/
+results/comparison/
+results/final_validation/

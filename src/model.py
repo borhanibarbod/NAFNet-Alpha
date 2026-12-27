@@ -195,7 +195,7 @@ def run_model(model, img_pil, alpha=0.0, device=None, max_side=1600):
     img_pil = resize_for_inference(img_pil, max_side=max_side)  
     x = pil_to_tensor(img_pil).to(device)  
     x_pad, h, w = pad_to_multiple(x, multiple=8)  
-    alpha_t = torch.tensor([[float(alpha)]], device=x.device)  
+    alpha_t = torch.tensor([[float(alpha)]], device=x.device)
     y_pad = model(x_pad, alpha_t)  
     return tensor_to_pil(y_pad[:, :, :h, :w])  
 

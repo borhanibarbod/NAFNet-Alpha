@@ -1,7 +1,7 @@
 # Core (inference)
-torch>=2.0
+torch>=2.8
 numpy
-Pillow
+Pillow>=9.1
 
 # Notebook / visualization
 matplotlib
