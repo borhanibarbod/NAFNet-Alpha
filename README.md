@@ -1,17 +1,17 @@
 # NAFNet-Alpha
 
-Control how much grain remains in a smartphone photo with one parameter. The same PyTorch model can produce a smoother image or retain more of the texture in the original.
+NAFNet-Alpha lets you adjust how much grain to keep in a smartphone photo. Start at `alpha=0.2`, then lower it for a smoother image or raise it to preserve more grain.
 
-[Open in Colab](https://colab.research.google.com/github/borhanibarbod/NAFNet-Alpha/blob/f05051b762dfd0485196d02671d2ed0c235bd397/notebooks/NAFNet_Alpha_Demo.ipynb) · [Download weights](https://github.com/borhanibarbod/NAFNet-Alpha/releases/tag/v1.0) · [Model card](MODEL_CARD.md) · [Experiment notes](docs/EXPERIMENTS.md)
+[Open in Colab](https://colab.research.google.com/github/borhanibarbod/NAFNet-Alpha/blob/main/notebooks/NAFNet_Alpha_Demo.ipynb) · [Download weights](https://github.com/borhanibarbod/NAFNet-Alpha/releases/tag/v1.0) · [Model card](MODEL_CARD.md) · [Training and evaluation](docs/EXPERIMENTS.md)
 
 ![Detail from a phone photo alongside two denoising settings](results/samples/50_02_key_comparison.png)
 
 ## Try it locally
 
-Use Python 3.12 in a fresh virtual environment. From the repository root, the following commands install the dependencies, fetch the 78 MiB checkpoint and verify its SHA-256 before loading.
+Use a fresh Python 3.12 environment. The download command verifies the SHA-256 checksum of the 78 MiB model.
 
 ```bash
-git clone -b review/nafnet-reliability https://github.com/borhanibarbod/NAFNet-Alpha.git
+git clone https://github.com/borhanibarbod/NAFNet-Alpha.git
 cd NAFNet-Alpha
 python -m pip install -r requirements.txt
 python -m src.weights
@@ -29,7 +29,7 @@ Replace `photo.jpg` with your image path. The CLI uses CUDA when available and o
 
 ## Results
 
-Historical Experiment B evaluated **800 patches** from a 1,000-patch internal SIDD validation set. The original run used random transforms. These are historical measurements, not official SIDD benchmark scores.
+Experiment B measured peak signal-to-noise ratio (PSNR) on **800 patches** from an internal pool of 1,000 SIDD patches. The evaluation included random flips and rotations. The [evaluation protocol](docs/DATASET.md) differs from the official SIDD benchmark.
 
 | Alpha | Mean PSNR against clean reference |
 | ---: | ---: |
@@ -37,7 +37,7 @@ Historical Experiment B evaluated **800 patches** from a 1,000-patch internal SI
 | 0.50 | 38.85 dB |
 | 1.00 | 34.64 dB |
 
-Retaining grain deliberately moves the output away from the clean reference. The 7.96 dB spread measures that change, not a gain in image quality.
+Retaining grain deliberately moves the output away from the clean reference. The 7.96 dB difference between the two endpoints reflects this trade-off.
 
 ![Full-frame comparison](results/samples/50_01_full_comparison.png)
 
@@ -55,7 +55,7 @@ output = clamp(input - residual(input, alpha) * (1 - 0.8 * alpha), 0, 1)
 
 ## Tests and demos
 
-Run `python -m unittest discover -s tests -v`. Set `NAF_WEIGHTS` to the downloaded checkpoint path to include the release integration test. CI runs the offline tests on CPU.
+From the repository root, run `python -m unittest discover -s tests -v`. Set `NAF_WEIGHTS` to the downloaded checkpoint path to include the release integration test. CI runs the offline tests on CPU.
 
 The [single-image Colab script](scripts/colab_single_image.py) can also be pasted into a fresh Colab cell. For optional baseline comparisons, see [experiment notes](docs/EXPERIMENTS.md).
 

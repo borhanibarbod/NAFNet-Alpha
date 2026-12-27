@@ -1,18 +1,10 @@
-"""
-compare_all_models.py — NAFNet-Alpha vs BM3D vs DnCNN
+"""Compare NAFNet-Alpha, BM3D and DnCNN on phone photos in Colab.
 
-NAFNet-Alpha: EXPB_FINAL_a0_42.60.pth
-BM3D:         sigma=25/255, classical patch denoiser
-DnCNN:        dncnn_color_blind.pth from KAIR (nb=20, 3ch, pretrained)
-              trained on synthetic Gaussian noise, so on real phone images
-              it outputs near-identity (SSIM~0.99 vs noisy input) — expected.
-
-Metrics are against the noisy input since no clean ground truth exists.
-Higher PSNR here means the output is closer to the noisy original.
-
-Results saved to: /content/NAFNet-Alpha/results/comparison/
+PSNR and SSIM measure similarity to the noisy input. Use the saved grids
+to inspect grain and texture. Results are written under results/comparison/.
 """
 
+import tempfile
 import os
 import sys
 import shutil
@@ -24,11 +16,6 @@ import matplotlib.pyplot as plt
 import matplotlib
 matplotlib.use('Agg')
 import pandas as pd
-
-print("╔" + "=" * 100 + "╗")
-print("║" + " Complete Denoising Comparison".center(100) + "║")
-print("║" + " NAFNet-Alpha vs BM3D vs DnCNN".center(100) + "║")
-print("╚" + "=" * 100 + "╝\n")
 
 from google.colab import files
 NAF_DIR = str(Path(__file__).resolve().parents[1])
@@ -100,7 +87,7 @@ dncnn = None
 
 try:
     if not os.path.exists(DNCNN_CKPT):
-        print("  Downloading dncnn_color_blind.pth (~1.4 MB)...")
+        print("  Downloading DnCNN weights...")
         r = requests.get(DNCNN_URL, timeout=60)
         r.raise_for_status()
         with open(DNCNN_CKPT, "wb") as f:
@@ -127,7 +114,7 @@ print("Upload 2-4 noisy smartphone photos\n")
 
 uploaded = files.upload()
 
-test_dir = "/content/test_images"
+test_dir = tempfile.mkdtemp(prefix="comparison-")
 os.makedirs(test_dir, exist_ok=True)
 
 for name in list(uploaded.keys()):
@@ -150,7 +137,7 @@ print(f"✓ {len(img_paths)} image(s) ready\n")
 
 def center_crop(img_np, ratio=0.4):
     h, w   = img_np.shape[:2]
-    ch, cw = int(h * ratio), int(w * ratio)
+    ch, cw = max(1, int(h * ratio)), max(1, int(w * ratio))
     y0, x0 = (h - ch) // 2, (w - cw) // 2
     return img_np[y0:y0 + ch, x0:x0 + cw]
 
@@ -158,12 +145,12 @@ def center_crop(img_np, ratio=0.4):
 def compute_metrics(ref, out):
     try:
         p = psnr_fn(ref, out, data_range=1.0)
-    except Exception:
-        p = 0.0
+    except ValueError:
+        p = float("nan")
     try:
         s = ssim_fn(ref, out, data_range=1.0, channel_axis=2)
-    except Exception:
-        s = 0.0
+    except ValueError:
+        s = float("nan")
     return p, s
 
 
@@ -268,7 +255,7 @@ for img_idx, img_path in enumerate(img_paths, 1):
 # --- Summary ---
 
 print("\n" + "=" * 60)
-print("SUMMARY")
+print("Similarity to the noisy input (higher means less change)")
 print("=" * 60 + "\n")
 
 if all_results:
@@ -278,7 +265,6 @@ if all_results:
     print(
         df.groupby("model")[["psnr_full"]]
           .mean()
-          .sort_values("psnr_full", ascending=False)
           .rename(columns={"psnr_full": "PSNR (dB)"})
           .to_string()
     )
@@ -288,13 +274,12 @@ if all_results:
     print(
         df.groupby("model")[["psnr_crop"]]
           .mean()
-          .sort_values("psnr_crop", ascending=False)
           .rename(columns={"psnr_crop": "PSNR (dB)"})
           .to_string()
     )
 
     csv_path = os.path.join(output_dir, "RESULTS.csv")
-    df.to_csv(csv_path, index=False)
+    df.to_csv(csv_path, index=False, na_rep="NA")
     print(f"\nCSV saved: {csv_path}")
 else:
     print("No results.")

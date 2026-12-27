@@ -2,7 +2,7 @@
   "project": "NAFNet-Alpha: Controllable Smartphone Image Denoising",
   "student": "Barbod Borhani",
   "department": "Artificial Intelligence",
-  "university": "Bahcesehir University",
+  "university": "Bahçeşehir University",
   "course": "AIN3002 Deep Learning",
   "supervisor": "Dr. Arezoo Sadeghzadeh",
   "final_checkpoint": "EXPB_FINAL_a0_42.60.pth",
@@ -29,8 +29,7 @@
     "result_alpha0": 42.58,
     "result_alpha05": 40.46,
     "result_alpha1": 37.13,
-    "spread": 5.45,
-    "note": "Stable but alpha effect visually too subtle"
+    "spread": 5.45
   },
   "experiment_B": {
     "alpha_cap": 0.45,
@@ -42,7 +41,6 @@
     "result_alpha05": 38.85,
     "result_alpha1": 34.64,
     "spread": 7.96,
-    "note": "Selected as final model \u2014 clear visual alpha progression",
     "initialization": "Experiment A epoch 3"
   },
   "output_modes": {
