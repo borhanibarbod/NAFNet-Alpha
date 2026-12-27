@@ -170,23 +170,32 @@ def tensor_to_pil(tensor):
 
 def pad_to_multiple(x, multiple=8):  
     _, _, h, w = x.shape  
-    ph = (multiple - h % multiple) % multiple  
-    pw = (multiple - w % multiple) % multiple  
-    return F.pad(x, (0, pw, 0, ph), mode="reflect"), h, w  
+    ph = max(16 - h, (-h) % multiple)
+    pw = max(16 - w, (-w) % multiple)
+    mode = "reflect" if ph < h and pw < w else "replicate"
+    return F.pad(x, (0, pw, 0, ph), mode=mode), h, w
 
-def resize_for_inference(img, max_side=1600):  
-    w, h = img.size  
-    biggest = max(w, h)  
-    if biggest <= max_side: return img  
-    scale = max_side / biggest  
-    return img.resize((int(round(w * scale)), int(round(h * scale))), Image.LANCZOS)  
 
-@torch.no_grad()  
-def run_model(model, img_pil, alpha=0.0, device="cuda", max_side=1600):  
+def resize_for_inference(img, max_side=1600):
+    if not isinstance(max_side, int) or max_side < 0:
+        raise ValueError("max_side must be a nonnegative integer")
+    img = ImageOps.exif_transpose(img).convert("RGB")
+    if not max_side or max(img.size) <= max_side:
+        return img
+    scale = max_side / max(img.size)
+    return img.resize(tuple(max(1, round(n * scale)) for n in img.size), Image.Resampling.LANCZOS)
+
+
+@torch.no_grad()
+def run_model(model, img_pil, alpha=0.0, device=None, max_side=1600):
+    if not 0 <= float(alpha) <= 1:
+        raise ValueError("alpha must be in [0, 1]")
+    if device is None:
+        device = next(model.parameters()).device
     img_pil = resize_for_inference(img_pil, max_side=max_side)  
     x = pil_to_tensor(img_pil).to(device)  
     x_pad, h, w = pad_to_multiple(x, multiple=8)  
-    alpha_t = torch.tensor([[float(alpha)]], device=device)  
+    alpha_t = torch.tensor([[float(alpha)]], device=x.device)  
     y_pad = model(x_pad, alpha_t)  
     return tensor_to_pil(y_pad[:, :, :h, :w])  
 

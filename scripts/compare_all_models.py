@@ -10,7 +10,7 @@ DnCNN:        dncnn_color_blind.pth from KAIR (nb=20, 3ch, pretrained)
 Metrics are against the noisy input since no clean ground truth exists.
 Higher PSNR here means the output is closer to the noisy original.
 
-Results saved to: NAFNet-image denoising-final model/results/comparison/
+Results saved to: /content/NAFNet-Alpha/results/comparison/
 """
 
 import os
@@ -30,22 +30,9 @@ print("║" + " Complete Denoising Comparison".center(100) + "║")
 print("║" + " NAFNet-Alpha vs BM3D vs DnCNN".center(100) + "║")
 print("╚" + "=" * 100 + "╝\n")
 
-from google.colab import drive, files
-drive.mount("/content/drive", force_remount=False)
-
-NAF_DIR = "/content/drive/MyDrive/NAFNet-image denoising-final model"
-DEVICE  = "cuda" if __import__("torch").cuda.is_available() else "cpu"
-
-if not os.path.exists(NAF_DIR):
-    raise FileNotFoundError(
-        f"\nProject folder not found at:\n  {NAF_DIR}\n"
-        "Update NAF_DIR at the top of this script to match your Drive path."
-    )
-
-print(f"Project folder: {NAF_DIR}")
-print(f"Device: {DEVICE}\n")
-
-os.system("pip install -q bm3d scikit-image scipy pandas requests")
+from google.colab import files
+NAF_DIR = str(Path(__file__).resolve().parents[1])
+sys.path.insert(0, NAF_DIR)
 
 from skimage.metrics import peak_signal_noise_ratio as psnr_fn
 from skimage.metrics import structural_similarity  as ssim_fn
@@ -58,20 +45,11 @@ import torch.nn.functional as F
 
 print("[MODEL 1] NAFNet-Alpha...")
 
-sys.path.insert(0, NAF_DIR)
-from model import NAFNetAlpha, run_model
+from src.model import run_model, resize_for_inference
+from src.weights import download, load_model
 
-ckpt_path = os.path.join(NAF_DIR, "checkpoints", "EXPB_FINAL_a0_42.60.pth")
-if not os.path.exists(ckpt_path):
-    raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
-
-naf_model = NAFNetAlpha(width=32).to(DEVICE)
-ck    = torch.load(ckpt_path, map_location=DEVICE)
-state = ck.get("model_state", ck)
-naf_model.load_state_dict(state, strict=False)
-naf_model.eval()
-
-print("✓ Checkpoint loaded\n")
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+naf_model = load_model(download(), DEVICE)
 
 # --- BM3D ---
 
@@ -130,7 +108,7 @@ try:
         print("  Done.")
 
     dncnn = build_kair_dncnn(in_nc=3, out_nc=3, nc=64, nb=20).to(DEVICE)
-    ck_d  = torch.load(DNCNN_CKPT, map_location=DEVICE)
+    ck_d  = torch.load(DNCNN_CKPT, map_location=DEVICE, weights_only=True)
     dncnn.load_state_dict(ck_d, strict=True)
     dncnn.eval()
     HAVE_DNCNN = True
@@ -235,13 +213,7 @@ for img_idx, img_path in enumerate(img_paths, 1):
     print(f"[{img_idx}/{len(img_paths)}] {img_name}")
 
     img_pil = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
-    if max(img_pil.size) > 1600:
-        scale   = 1600 / max(img_pil.size)
-        img_pil = img_pil.resize(
-            (int(round(img_pil.size[0] * scale)), int(round(img_pil.size[1] * scale))),
-            Image.LANCZOS
-        )
-
+    img_pil = resize_for_inference(img_pil)
     img_np = np.array(img_pil)                 # uint8 HxWx3
     img_01 = img_np.astype(np.float32) / 255.0 # float32 [0,1]
 
