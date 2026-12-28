@@ -1,6 +1,6 @@
 # NAFNet-Alpha
 
-NAFNet-Alpha lets you adjust how much grain to keep in a smartphone photo. Start at `alpha=0.2`, then lower it for a smoother image or raise it to preserve more grain.
+I adapted NAFNet so you can choose how much grain to keep in a smartphone photo. Start at `alpha=0.2`, then lower it for a smoother image or raise it to preserve more grain.
 
 [Open in Colab](https://colab.research.google.com/github/borhanibarbod/NAFNet-Alpha/blob/main/notebooks/NAFNet_Alpha_Demo.ipynb) · [Download weights](https://github.com/borhanibarbod/NAFNet-Alpha/releases/tag/v1.0) · [Model card](MODEL_CARD.md) · [Training and evaluation](docs/EXPERIMENTS.md)
 
@@ -29,7 +29,7 @@ Replace `photo.jpg` with your image path. The CLI uses CUDA when available and o
 
 ## Results
 
-Experiment B measured peak signal-to-noise ratio (PSNR) on **800 patches** from an internal pool of 1,000 SIDD patches. The evaluation included random flips and rotations. The [evaluation protocol](docs/DATASET.md) differs from the official SIDD benchmark.
+I measured peak signal-to-noise ratio (PSNR) on **800 image patches** from my internal SIDD validation set. [How I evaluated the model](docs/DATASET.md)
 
 | Alpha | Mean PSNR against clean reference |
 | ---: | ---: |
@@ -37,7 +37,7 @@ Experiment B measured peak signal-to-noise ratio (PSNR) on **800 patches** from 
 | 0.50 | 38.85 dB |
 | 1.00 | 34.64 dB |
 
-Retaining grain deliberately moves the output away from the clean reference. The 7.96 dB difference between the two endpoints reflects this trade-off.
+Higher alpha values keep more grain. That lowers PSNR because the clean reference image has less noise.
 
 ![Full-frame comparison](results/samples/50_01_full_comparison.png)
 
@@ -45,7 +45,7 @@ Retaining grain deliberately moves the output away from the clean reference. The
 
 ## How it works
 
-I added FiLM conditioning at the bottleneck and four decoder levels, plus a learned gate on each encoder skip connection. Alpha also scales the predicted residual before the final clamp.
+I added FiLM conditioning at the bottleneck and four decoder levels, plus a learned gate on each encoder skip connection. Alpha controls how much of the predicted noise the model removes.
 
 ```text
 output = clamp(input - residual(input, alpha) * (1 - 0.8 * alpha), 0, 1)

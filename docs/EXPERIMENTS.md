@@ -2,14 +2,14 @@
 
 ## Validation protocol
 
-The validation loader grouped 1,000 patches into 125 batches of eight. Each epoch used the first 50 batches (400 patches) for validation. The final evaluation used the first 100 batches (800 patches). Both loaders applied random flips and rotations.
+I evaluated the first 400 of 1,000 validation patches after each epoch and the first 800 for the final comparison. I used batches of eight. Both loaders applied random flips and rotations.
 
 | Run | Epochs | Target noise cap | Initial learning rate | PSNR at 0 / 0.5 / 1 (dB) |
 | --- | ---: | ---: | ---: | --- |
 | A | 5 | 0.30 | 0.00002 | 42.58 / 40.46 / 37.13 |
 | B | 3 | 0.45 | 0.00001 | 42.60 / 38.85 / 34.64 |
 
-Experiment B started from the third epoch of A and used a fresh AdamW optimizer. The learning rate, training duration and noise cap all changed, so the results do not isolate the effect of the noise cap.
+I started Experiment B from the third epoch of A with a fresh AdamW optimizer. The learning rate, training duration and noise cap all changed, so the results do not isolate the effect of the noise cap.
 
 ## Evaluate a compatible checkpoint
 
