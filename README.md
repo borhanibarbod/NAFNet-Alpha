@@ -2,7 +2,7 @@
 
 I adapted NAFNet so you can choose how much grain to keep in a smartphone photo. Start at `alpha=0.2`, then lower it for a smoother image or raise it to preserve more grain.
 
-[Open in Colab](https://colab.research.google.com/github/borhanibarbod/NAFNet-Alpha/blob/main/notebooks/NAFNet_Alpha_Demo.ipynb) · [Download weights](https://github.com/borhanibarbod/NAFNet-Alpha/releases/tag/v1.0) · [Model card](MODEL_CARD.md) · [Training and evaluation](docs/EXPERIMENTS.md)
+[Open in Colab](https://colab.research.google.com/github/borhanibarbod/NAFNet-Alpha/blob/main/notebooks/NAFNet_Alpha_Demo.ipynb) · [Download weights](https://github.com/borhanibarbod/NAFNet-Alpha/releases/tag/v1.0) · [Model card](MODEL_CARD.md) · [Training and evaluation](docs/EXPERIMENTS.md) · [Report and poster](Report/README.md)
 
 ![Detail from a phone photo alongside two denoising settings](results/samples/50_02_key_comparison.png)
 
